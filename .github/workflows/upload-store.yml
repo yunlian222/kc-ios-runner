@@ -123,13 +123,13 @@ jobs:
           ISS: ${{ secrets.ASC_ISSUER }}
         run: |
           set -eo pipefail
-          ls -lh YunLianKey-store.ipa
-          xcrun altool --upload-app -f YunLianKey-store.ipa -t ios \
+          ls -lh src/YunLianKey-store.ipa
+          xcrun altool --upload-app -f src/YunLianKey-store.ipa -t ios \
             --apiKey "$KID" --apiIssuer "$ISS" --output-format json
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: store-ipa
-          path: YunLianKey-store.ipa
+          path: src/YunLianKey-store.ipa
           retention-days: 7
