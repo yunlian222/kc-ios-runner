@@ -28,9 +28,20 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate Xcode project
+      - name: Generate Xcode project (switch to automatic signing)
         working-directory: src
-        run: xcodegen generate
+        run: |
+          set -e
+          python3 - <<'EOF'
+          import re
+          p='project.yml'
+          s=open(p).read()
+          s=s.replace('CODE_SIGN_STYLE: Manual','CODE_SIGN_STYLE: Automatic')
+          s=re.sub(r'\n\s*PROVISIONING_PROFILE_SPECIFIER:.*', '', s)
+          open(p,'w').write(s)
+          EOF
+          grep -n "CODE_SIGN_STYLE\|PROVISIONING_PROFILE" project.yml
+          xcodegen generate
 
       - name: Import signing identity
         env:
@@ -66,7 +77,7 @@ jobs:
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER }}
         run: |
-          set -e
+          set -e -o pipefail
           xcodebuild -project YunLianKey.xcodeproj -scheme YunLianKey \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -archivePath build/YunLianKey.xcarchive \
@@ -74,7 +85,8 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${KID}.p8" \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" \
-            archive 2>&1 | tail -50
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            archive 2>&1 | tail -60
 
       - name: Export App Store IPA
         working-directory: src
@@ -82,7 +94,7 @@ jobs:
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER }}
         run: |
-          set -e
+          set -e -o pipefail
           cat > /tmp/store-auto.plist <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -119,7 +131,7 @@ jobs:
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER }}
         run: |
-          set -e
+          set -e -o pipefail
           ls -lh YunLianKey-store.ipa
           xcrun altool --validate-app -f YunLianKey-store.ipa -t ios \
             --apiKey "$KID" --apiIssuer "$ISS" --output-format json || true
