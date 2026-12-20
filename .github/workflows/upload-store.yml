@@ -85,7 +85,6 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_${KID}.p8" \
             -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
             archive 2>&1 | tail -60
 
       - name: Export App Store IPA
