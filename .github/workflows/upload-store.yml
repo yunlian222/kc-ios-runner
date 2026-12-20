@@ -38,9 +38,10 @@ jobs:
           s=open(p).read()
           s=s.replace('CODE_SIGN_STYLE: Manual','CODE_SIGN_STYLE: Automatic')
           s=re.sub(r'\n\s*PROVISIONING_PROFILE_SPECIFIER:.*', '', s)
+          s=re.sub(r'\n\s*CODE_SIGN_IDENTITY:.*', '', s)
           open(p,'w').write(s)
           EOF
-          grep -n "CODE_SIGN_STYLE\|PROVISIONING_PROFILE" project.yml
+          grep -n "CODE_SIGN\|PROVISIONING_PROFILE" project.yml
           xcodegen generate
 
       - name: Import signing identity
